@@ -1,0 +1,18 @@
+plugins {
+    id 'com.android.application'
+}
+android {
+    namespace 'com.kci.khorochhisab'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.kci.khorochhisab'
+        minSdk 21
+        targetSdk 34
+        versionCode 3
+        versionName "1.2"
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

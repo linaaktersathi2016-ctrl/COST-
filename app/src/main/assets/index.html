@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f7b5f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="খরচের হিসাব">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>দৈনিক খরচের হিসাব</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--ink:#1c2321;--mute:#6b7773;--line:#e2e8e5;--pri:#0f7b5f;--priInk:#fff;--bar:#e6efeb;--danger:#c0392b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121715;--card:#1b2220;--ink:#e8eeeb;--mute:#93a19b;--line:#2b3531;--pri:#3ec79d;--priInk:#06241b;--bar:#26302c;--danger:#ff7b6b}}
+:root[data-theme="dark"]{--bg:#121715;--card:#1b2220;--ink:#e8eeeb;--mute:#93a19b;--line:#2b3531;--pri:#3ec79d;--priInk:#06241b;--bar:#26302c;--danger:#ff7b6b}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hind Siliguri","Noto Sans Bengali","Kalpurush",system-ui,sans-serif;font-size:16px;line-height:1.45}
+.wrap{max-width:520px;margin:0 auto;padding:14px 14px 90px}
+h1{font-size:20px;margin:6px 0 12px;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px;font-weight:500}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+input:focus,textarea:focus{outline:2px solid var(--pri);outline-offset:0}
+textarea{resize:vertical;min-height:70px}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 4px;font:inherit;font-size:13px;text-align:center;cursor:pointer}
+.chip .e{display:block;font-size:22px}
+.chip.on{border-color:var(--pri);background:var(--bar);font-weight:600;box-shadow:inset 0 0 0 1px var(--pri)}
+.hint{font-size:12px;color:var(--mute);margin-top:6px;min-height:18px}
+.btn{width:100%;margin-top:14px;background:var(--pri);color:var(--priInk);border:0;border-radius:12px;padding:13px;font:inherit;font-weight:600;font-size:16px;cursor:pointer}
+.btn.sec{background:var(--bar);color:var(--ink)}
+.today{display:flex;justify-content:space-between;align-items:center}
+.big{font-size:26px;font-weight:700;color:var(--pri)}
+.day{font-size:13px;color:var(--mute);margin:14px 4px 6px;display:flex;justify-content:space-between;font-weight:600}
+.row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .ic{font-size:22px;width:34px;text-align:center}
+.row .mid{flex:1;min-width:0}
+.row .t{font-weight:600;font-size:14px}
+.row .n{font-size:13px;color:var(--mute);word-break:break-word}
+.row .a{font-weight:700;white-space:nowrap}
+.del{border:0;background:none;color:var(--danger);font-size:18px;cursor:pointer;padding:4px 6px}
+.sum-row{margin:12px 0}
+.sum-top{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.track{height:10px;background:var(--bar);border-radius:6px;margin-top:5px;overflow:hidden}
+.fill{height:100%;background:var(--pri);border-radius:6px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.stat{background:var(--bg);border-radius:12px;padding:10px;text-align:center;font-size:12px;color:var(--mute)}
+.stat b{display:block;font-size:17px;color:var(--ink)}
+.empty{text-align:center;color:var(--mute);padding:26px 0}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;border:0;background:none;color:var(--mute);font:inherit;font-size:12px;padding:8px 0;cursor:pointer}
+nav button .e{display:block;font-size:20px}
+nav button.on{color:var(--pri);font-weight:700}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.show{opacity:1}
+pre{white-space:pre-wrap;font:inherit;font-size:13px;background:var(--bg);padding:10px;border-radius:10px;margin:10px 0 0}
+#printArea{display:none}
+@media print{html,body{background:#fff!important}body>*:not(#printArea){display:none!important}#printArea{display:block!important}}
+.pv td{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.pv td.r{text-align:right;font-weight:600}.pv table{width:100%;border-collapse:collapse}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>💰 দৈনিক খরচের হিসাব</h1>
+
+  <section id="v-add">
+    <div class="card today"><div><div style="font-size:13px;color:var(--mute)">আজকের মোট খরচ</div><div class="big" id="todayTotal">৳ ০</div></div><div style="font-size:13px;color:var(--mute)" id="todayDate"></div></div>
+    <div class="card">
+      <label for="date" style="margin-top:0">তারিখ</label>
+      <input type="date" id="date">
+      <label>খাত নির্বাচন করুন</label>
+      <div class="chips" id="chips"></div>
+      <div class="hint" id="catHint"></div>
+      <label for="amount">টাকার পরিমাণ (৳)</label>
+      <input type="number" id="amount" inputmode="decimal" min="0" placeholder="যেমন: ১২০">
+      <label for="note">বিবরণ</label>
+      <textarea id="note" placeholder="কী কারণে খরচ হলো লিখুন..."></textarea>
+      <button class="btn" id="save">✔ খরচ সংরক্ষণ করুন</button>
+    </div>
+  </section>
+
+  <section id="v-list" hidden>
+    <div class="card"><label for="m1" style="margin-top:0">মাস</label><input type="month" id="m1"></div>
+    <div id="list"></div>
+  </section>
+
+  <section id="v-sum" hidden>
+    <div class="card"><label for="m2" style="margin-top:0">মাস</label><input type="month" id="m2"></div>
+    <div class="card" id="sum"></div>
+    <button class="btn sec" id="copy">📋 সামারি কপি করুন</button>
+    <pre id="txt" hidden></pre>
+    <div class="card" style="margin-top:12px">
+      <div style="font-weight:600">🔒 ব্যাকআপ ও রিস্টোর</div>
+      <div class="hint">ফোন পরিবর্তন বা ডেটা মুছে যাওয়ার আগে ব্যাকআপ নিয়ে রাখুন।</div>
+      <button class="btn sec" id="bk">⬇️ ব্যাকআপ ফাইল সংরক্ষণ</button>
+      <button class="btn sec" id="rs">⬆️ ব্যাকআপ থেকে ফিরিয়ে আনুন</button>
+      <input type="file" id="rsf" accept=".json,application/json" hidden>
+    </div>
+  </section>
+  <section id="v-vch" hidden>
+    <div class="card">
+      <label for="m3" style="margin-top:0">মাস</label><input type="month" id="m3">
+      <label for="vsel">কোন খাতের ভাউচার?</label>
+      <select id="vsel"></select>
+    </div>
+    <div class="card pv" id="vprev"></div>
+    <button class="btn" id="vprint">🖨️ ভাউচার প্রিন্ট / PDF</button>
+    <div class="hint" style="text-align:center">প্রতিটি খাতের ভাউচার আলাদা পাতায় ছাপা হবে। প্রিন্ট মেনু থেকে "Save as PDF" বেছে PDF-ও রাখা যায়।</div>
+  </section>
+</div>
+
+<nav>
+  <button data-v="add" class="on"><span class="e">➕</span>খরচ যোগ</button>
+  <button data-v="list"><span class="e">📒</span>তালিকা</button>
+  <button data-v="sum"><span class="e">📊</span>সামারি</button>
+  <button data-v="vch"><span class="e">🧾</span>ভাউচার</button>
+</nav>
+<div id="printArea"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CATS=[
+ {k:'stationery',n:'অফিস স্টেশনারী',e:'🖨️',h:'ফটোকপি, প্রিন্ট বা অফিস সংক্রান্ত ক্রয়'},
+ {k:'fuel',n:'জ্বালানী',e:'⛽',h:'পেট্রল, অকটেন, মবিল ইত্যাদি'},
+ {k:'travel',n:'যাতায়াত',e:'🚌',h:'বাসভাড়া, অটো, সিএনজি, ভ্যানভাড়া ইত্যাদি'},
+ {k:'guest',n:'মেহমানদারী',e:'☕',h:'আপ্যায়ন, নাস্তা, খাওয়া-দাওয়া ইত্যাদি'},
+ {k:'mobile',n:'মোবাইল',e:'📱',h:'ফ্লেক্সি লোড, ইন্টারনেট ক্রয়'},
+ {k:'other',n:'অন্যান্য',e:'📝',h:'অন্য যেকোনো খরচ'}
+];
+const KEY='kci-expenses-v1';
+let data=[],cat=null,month='';
+try{data=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){data=[]}
+const $=id=>document.getElementById(id);
+const bn=n=>Number(n).toLocaleString('bn-BD',{maximumFractionDigits:2});
+const tk=n=>'৳ '+bn(n);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const catOf=k=>CATS.find(c=>c.k===k)||CATS[5];
+const fmtDate=s=>new Date(s+'T00:00:00').toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric',weekday:'long'});
+const fmtMonth=s=>new Date(s+'-01T00:00:00').toLocaleDateString('bn-BD',{month:'long',year:'numeric'});
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){toast('এই ব্রাউজারে সংরক্ষণ করা যাচ্ছে না')}}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+const today=new Date();
+$('date').value=ymd(today);
+month=ymd(today).slice(0,7);
+$('m1').value=month;$('m2').value=month;$('m3').value=month;
+$('todayDate').textContent=fmtDate(ymd(today));
+
+$('chips').innerHTML=CATS.map(c=>`<button type="button" class="chip" data-k="${c.k}"><span class="e">${c.e}</span>${c.n}</button>`).join('');
+$('chips').addEventListener('click',e=>{
+  const b=e.target.closest('.chip');if(!b)return;
+  cat=b.dataset.k;
+  document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));
+  $('catHint').textContent=catOf(cat).h;
+});
+
+$('save').onclick=()=>{
+  const amt=parseFloat($('amount').value);
+  if(!cat){toast('খাত নির্বাচন করুন');return}
+  if(!(amt>0)){toast('সঠিক টাকার পরিমাণ লিখুন');return}
+  data.push({id:Date.now(),date:$('date').value||ymd(new Date()),cat,amount:amt,note:$('note').value.trim()});
+  persist();
+  $('amount').value='';$('note').value='';
+  toast('✔ খরচ সংরক্ষিত হয়েছে');
+  render();
+};
+
+function render(){
+  const t=ymd(new Date());
+  $('todayTotal').textContent=tk(data.filter(d=>d.date===t).reduce((s,d)=>s+d.amount,0));
+  renderList();renderSum();renderVch();
+}
+
+function renderList(){
+  const items=data.filter(d=>d.date.slice(0,7)===month).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  if(!items.length){$('list').innerHTML='<div class="empty">এই মাসে কোনো খরচ নেই</div>';return}
+  const days={};items.forEach(d=>(days[d.date]=days[d.date]||[]).push(d));
+  $('list').innerHTML=Object.keys(days).map(day=>{
+    const tot=days[day].reduce((s,d)=>s+d.amount,0);
+    return `<div class="day"><span>${fmtDate(day)}</span><span>${tk(tot)}</span></div><div class="card" style="padding:4px 14px">`+
+    days[day].map(d=>{const c=catOf(d.cat);return `<div class="row"><div class="ic">${c.e}</div><div class="mid"><div class="t">${c.n}</div>${d.note?`<div class="n">${esc(d.note)}</div>`:''}</div><div class="a">${tk(d.amount)}</div><button class="del" data-id="${d.id}" aria-label="মুছুন">🗑️</button></div>`}).join('')+'</div>';
+  }).join('');
+}
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('.del');if(!b)return;
+  if(confirm('এই খরচটি মুছে ফেলবেন?')){data=data.filter(d=>String(d.id)!==b.dataset.id);persist();render();toast('মুছে ফেলা হয়েছে')}
+});
+
+function summary(){
+  const items=data.filter(d=>d.date.slice(0,7)===month);
+  const total=items.reduce((s,d)=>s+d.amount,0);
+  const by=CATS.map(c=>({c,sum:items.filter(d=>d.cat===c.k).reduce((s,d)=>s+d.amount,0),n:items.filter(d=>d.cat===c.k).length}));
+  const days=new Set(items.map(d=>d.date)).size;
+  return {items,total,by,days};
+}
+function renderSum(){
+  const s=summary();
+  if(!s.items.length){$('sum').innerHTML='<div class="empty">এই মাসে কোনো খরচ নেই</div>';return}
+  $('sum').innerHTML=`<div style="text-align:center"><div style="font-size:13px;color:var(--mute)">${fmtMonth(month)} মাসের মোট খরচ</div><div class="big" style="font-size:32px">${tk(s.total)}</div></div>`+
+  s.by.map(x=>{const p=s.total?x.sum/s.total*100:0;return `<div class="sum-row"><div class="sum-top"><span>${x.c.e} ${x.c.n} <span style="color:var(--mute);font-weight:400;font-size:12px">(${bn(x.n)}টি)</span></span><span>${tk(x.sum)}</span></div><div class="track"><div class="fill" style="width:${p}%"></div></div><div style="font-size:11px;color:var(--mute);text-align:right">${bn(p.toFixed(1))}%</div></div>`}).join('')+
+  `<div class="stats"><div class="stat"><b>${bn(s.items.length)}টি</b>মোট এন্ট্রি</div><div class="stat"><b>${tk(Math.round(s.total/s.days))}</b>দিনে গড় খরচ</div></div>`;
+}
+$('copy').onclick=async()=>{
+  const s=summary();
+  if(!s.items.length){toast('কপি করার মতো তথ্য নেই');return}
+  const t=`${fmtMonth(month)} মাসের খরচের সামারি\n`+s.by.map(x=>`${x.c.n}: ${tk(x.sum)}`).join('\n')+`\nমোট: ${tk(s.total)}`;
+  const p=$('txt');p.textContent=t;p.hidden=false;
+  try{await navigator.clipboard.writeText(t);toast('কপি হয়েছে')}catch(e){toast('নিচের লেখা থেকে কপি করুন')}
+};
+
+['m1','m2','m3'].forEach(id=>{$(id).onchange=e=>{if(e.target.value){month=e.target.value;['m1','m2','m3'].forEach(x=>$(x).value=month);render()}}});
+
+
+function show(v){
+  ['add','list','sum','vch'].forEach(x=>{$('v-'+x).hidden=x!==v});
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);
+  window.scrollTo(0,0);
+}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+const h=location.hash.slice(1);if(['add','list','sum','vch'].includes(h))show(h);
+
+function imp(text){
+  try{
+    const arr=JSON.parse(text);
+    if(!Array.isArray(arr))throw 0;
+    const ids=new Set(data.map(d=>d.id));let n=0;
+    arr.forEach(d=>{if(d&&d.date&&d.amount>0&&!ids.has(d.id)){data.push(d);n++}});
+    persist();render();toast(bn(n)+'টি খরচ ফিরিয়ে আনা হয়েছে');
+  }catch(err){toast('ব্যাকআপ লেখাটি সঠিক নয়')}
+}
+$('bk').onclick=()=>{
+  if(window.Android){Android.share(JSON.stringify(data));return}
+  try{
+    const b=new Blob([JSON.stringify(data)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);
+    a.download='kharoch-backup-'+ymd(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();
+    toast('ব্যাকআপ ফাইল তৈরি হয়েছে');
+  }catch(e){toast('ব্যাকআপ করা যায়নি')}
+};
+$('rs').onclick=()=>{
+  if(window.Android){const t=prompt('ব্যাকআপের লেখা এখানে পেস্ট করুন');if(t)imp(t);return}
+  $('rsf').click();
+};
+$('rsf').onchange=async e=>{const f=e.target.files[0];if(!f)return;imp(await f.text());e.target.value=''};
+
+/* ===== ভাউচার ===== */
+const ORG={name:'বাংলাদেশ জামায়াতে ইসলামী, দৌলতপুর উপজেলা শাখা, কুষ্টিয়া'};
+const PAGECSS='@page{size:A4;margin:14mm}';
+function css(scope){
+  const s=scope?'#printArea ':'',root=scope?'#printArea':'body';
+  return `${root}{font-family:"Noto Sans Bengali","Hind Siliguri","Kalpurush",sans-serif;color:#000;background:#fff;font-size:13px;line-height:1.4}
+${s}*{box-sizing:border-box}${s}.v{page-break-after:always}${s}.v:last-child{page-break-after:auto}
+${s}.h{text-align:center;border-bottom:2px solid #000;padding-bottom:8px}${s}.h b{font-size:20px;display:block}${s}.h span{display:block;font-size:12px;margin-top:2px}
+${s}.to{margin-top:10px;font-size:14px}${s}.tt{text-align:center;font-size:17px;font-weight:700;margin:12px 0;text-decoration:underline}
+${s}.meta{display:flex;justify-content:space-between;margin-bottom:8px;gap:8px;font-size:13px}
+${s}table.vt{width:100%;border-collapse:collapse}${s}table.vt th,${s}table.vt td{border:1px solid #000;padding:5px 7px;text-align:left;vertical-align:top;color:#000;background:#fff}
+${s}table.vt th{background:#eee}${s}table.vt .r{text-align:right;white-space:nowrap}${s}table.vt tr{page-break-inside:avoid}
+${s}.sig{display:flex;justify-content:space-between;margin-top:70px}${s}.sig div{width:40%;border-top:1px solid #000;text-align:center;padding-top:4px;font-size:12px}`;
+}
+function vHead(title,no,extra){
+  return `<div class="h"><b>${ORG.name}</b></div>
+<div class="to">বরাবর,<br>উপজেলা আমীর,<br>বাংলাদেশ জামায়াতে ইসলামী<br>দৌলতপুর উপজেলা শাখা।</div>
+<div class="tt">${title}</div>
+<div class="meta"><div>ভাউচার নং: ${no}<br>মাস: ${fmtMonth(month)}</div><div style="text-align:right">${extra}<br>ছাপার তারিখ: ${new Date().toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'})}</div></div>`;
+}
+const SIG='<div class="sig"><div>খরচকারীর স্বাক্ষর</div><div>বায়তুলমাল সম্পাদকের স্বাক্ষর</div></div>';
+function vHTML(keys,all){
+  const items=data.filter(d=>d.date.slice(0,7)===month);
+  let html='',tot=0,sumRows='';
+  keys.forEach(k=>{
+    const rows=items.filter(d=>d.cat===k).sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id);
+    if(!rows.length)return;
+    const c=catOf(k),sum=rows.reduce((s,d)=>s+d.amount,0);tot+=sum;
+    const no=''+month.replace('-','')+'-'+pad(CATS.indexOf(c)+1);
+    sumRows+=`<tr><td>${c.n}</td><td class="r">${bn(rows.length)}</td><td class="r">${bn(sum)}</td></tr>`;
+    html+=`<div class="v">${vHead('ব্যয় ভাউচার',no,'খাত: <b>'+c.n+'</b>')}
+<table class="vt"><thead><tr><th style="width:8%">ক্রম</th><th style="width:20%">তারিখ</th><th>বিবরণ</th><th class="r" style="width:20%">টাকা (৳)</th></tr></thead><tbody>`+
+    rows.map((d,i)=>`<tr><td>${bn(i+1)}</td><td>${new Date(d.date+'T00:00:00').toLocaleDateString('bn-BD',{day:'numeric',month:'numeric',year:'numeric'})}</td><td>${d.note?esc(d.note):c.n}</td><td class="r">${bn(d.amount)}</td></tr>`).join('')+
+    `<tr><th colspan="3" class="r">মোট</th><th class="r">${bn(sum)}</th></tr></tbody></table>${SIG}</div>`;
+  });
+  if(all&&html){
+    html+=`<div class="v">${vHead('মাসিক ব্যয় সারসংক্ষেপ',''+month.replace('-','')+'-সারসংক্ষেপ','সকল খাত')}
+<table class="vt"><thead><tr><th>খাত</th><th class="r">এন্ট্রি</th><th class="r">টাকা (৳)</th></tr></thead><tbody>${sumRows}<tr><th>সর্বমোট</th><th></th><th class="r">${bn(tot)}</th></tr></tbody></table>${SIG}</div>`;
+  }
+  return html;
+}
+$('vsel').innerHTML='<option value="all">সব খাত (আলাদা আলাদা ভাউচার + সারসংক্ষেপ)</option>'+CATS.map(c=>`<option value="${c.k}">${c.e} ${c.n}</option>`).join('');
+$('vsel').onchange=renderVch;
+function renderVch(){
+  const s=summary();
+  if(!s.items.length){$('vprev').innerHTML='<div class="empty">এই মাসে কোনো খরচ নেই</div>';return}
+  const sel=$('vsel').value;
+  $('vprev').innerHTML='<table>'+s.by.filter(x=>x.n&&(sel==='all'||x.c.k===sel)).map(x=>`<tr><td>${x.c.e} ${x.c.n} <span style="color:var(--mute);font-size:12px">(${bn(x.n)}টি)</span></td><td class="r">${tk(x.sum)}</td></tr>`).join('')+'</table>';
+}
+$('vprint').onclick=()=>{
+  const sel=$('vsel').value,all=sel==='all';
+  const body=vHTML(all?CATS.map(c=>c.k):[sel],all);
+  if(!body){toast('এই মাসে ছাপানোর মতো খরচ নেই');return}
+  if(window.Android&&Android.print){
+    Android.print('<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><style>'+PAGECSS+css(false)+'</style></head><body>'+body+'</body></html>');
+    return;
+  }
+  $('printArea').innerHTML='<style>'+PAGECSS+css(true)+'</style>'+body;
+  window.print();
+};
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+render();
+</script>
+</body>
+</html>
